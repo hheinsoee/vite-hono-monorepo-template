@@ -1,0 +1,10 @@
+{
+  "home": {
+    "title": "Template App",
+    "subtitle": "Vite SPA + Hono head-injection server starter template"
+  },
+  "item": {
+    "notFound": "Item not found",
+    "backHome": "Back to home"
+  }
+}

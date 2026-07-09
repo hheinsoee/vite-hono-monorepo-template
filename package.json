@@ -1,0 +1,27 @@
+{
+  "name": "vite-hono-monorepo-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter=./apps/* run dev",
+    "dev:web": "pnpm --filter @template/web run dev",
+    "dev:admin": "pnpm --filter @template/admin run dev",
+    "dev:api": "pnpm --filter @template/api run dev",
+    "build": "pnpm --recursive --filter=./apps/* run build",
+    "lint": "pnpm --recursive run lint",
+    "typecheck": "pnpm --recursive run typecheck",
+    "clean": "pnpm --recursive run clean && rm -rf node_modules",
+    "db:generate": "pnpm --filter @template/db run generate",
+    "db:migrate": "pnpm --filter @template/db run migrate",
+    "db:studio": "pnpm --filter @template/db run studio"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22.15.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.12.1"
+}

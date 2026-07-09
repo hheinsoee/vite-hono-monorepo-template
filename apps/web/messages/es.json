@@ -1,0 +1,10 @@
+{
+  "home": {
+    "title": "Template App",
+    "subtitle": "Plantilla inicial: SPA en Vite + servidor Hono con inyección de cabecera"
+  },
+  "item": {
+    "notFound": "Elemento no encontrado",
+    "backHome": "Volver al inicio"
+  }
+}

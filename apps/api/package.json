@@ -1,0 +1,26 @@
+{
+  "name": "@template/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsc --noEmit",
+    "start": "NODE_ENV=production tsx --env-file-if-exists=.env src/index.ts",
+    "lint": "echo 'no lint configured for @template/api'",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.0.8",
+    "@template/core": "workspace:*",
+    "@template/db": "workspace:*",
+    "@template/shared": "workspace:*",
+    "hono": "^4.12.28"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.3"
+  }
+}
