@@ -1,0 +1,106 @@
+name: vite-hono-monorepo-template
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-template}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-template}
+      POSTGRES_DB: ${POSTGRES_DB:-template}
+    ports:
+      # Host ports are overridable: set POSTGRES_PORT=5433 in .env if 5432 is
+      # already taken by a native Postgres or another project's container.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-template} -d ${POSTGRES_DB:-template}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"           # S3 API
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"   # web console
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "pnpm --filter @template/db db:migrate && pnpm --filter @template/db db:seed && pnpm --filter @template/api dev"
+    environment:
+      PORT: 8787
+      DATABASE_URL: postgres://${POSTGRES_USER:-template}:${POSTGRES_PASSWORD:-template}@postgres:5432/${POSTGRES_DB:-template}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-insecure-secret-change-me}
+      BETTER_AUTH_URL: http://localhost:8787
+      TRUSTED_ORIGINS: http://localhost:5173,http://localhost:4321
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      S3_BUCKET: ${S3_BUCKET:-template-media}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "${API_PORT:-8787}:8787"
+    volumes:
+      - .:/workspace
+      - node_modules_root:/workspace/node_modules
+      - node_modules_api:/workspace/apps/api/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter @template/admin dev --host 0.0.0.0
+    environment:
+      VITE_API_URL: http://localhost:8787
+    ports:
+      - "${ADMIN_PORT:-5173}:5173"
+    volumes:
+      - .:/workspace
+      - node_modules_root:/workspace/node_modules
+      - node_modules_admin:/workspace/apps/admin/node_modules
+    depends_on:
+      - api
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter @template/web dev --host 0.0.0.0
+    environment:
+      PUBLIC_API_URL: http://localhost:8787
+      INTERNAL_API_URL: http://api:8787
+    ports:
+      - "${WEB_PORT:-4321}:4321"
+    volumes:
+      - .:/workspace
+      - node_modules_root:/workspace/node_modules
+      - node_modules_web:/workspace/apps/web/node_modules
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  miniodata:
+  node_modules_root:
+  node_modules_api:
+  node_modules_admin:
+  node_modules_web:
