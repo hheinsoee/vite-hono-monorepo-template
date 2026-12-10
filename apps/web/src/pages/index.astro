@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import { fetchApi, type HealthStatus } from '../lib/api';
+
+const health = await fetchApi<HealthStatus>('/health');
+
+const stack = [
+  { name: 'Hono', detail: 'HTTP router and middleware for the API, running on Node.' },
+  { name: 'Better Auth', detail: 'Session-cookie authentication: sign-up, sign-in, sign-out.' },
+  { name: 'Drizzle + Postgres', detail: 'Typed schema, migrations and a repository per aggregate.' },
+  { name: 'MinIO', detail: 'S3-compatible object storage for uploads, via a FileStorage port.' },
+  { name: 'React panel', detail: 'Authenticated admin UI for managing records, on Vite.' },
+  { name: 'Astro site', detail: 'This page — a static, server-rendered marketing site.' },
+];
+
+const steps = [
+  { command: 'cp .env.example .env', detail: 'Copy default secrets and connection strings for local use.' },
+  { command: 'docker compose up --build', detail: 'Builds every service and runs migrations and seed data on boot.' },
+];
+
+const ports = [
+  { port: '8787', service: 'API' },
+  { port: '5173', service: 'Panel (React)' },
+  { port: '4321', service: 'Site (this app)' },
+  { port: '5432', service: 'Postgres' },
+  { port: '9000', service: 'MinIO S3 API' },
+  { port: '9001', service: 'MinIO console' },
+];
+---
+
+<Base title="Home">
+  <section class="mx-auto max-w-6xl px-6 py-20">
+    <p class="text-sm font-medium uppercase tracking-wide text-muted-foreground">vite-hono-monorepo-template</p>
+    <h1 class="mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+      A clean-architecture backend, a React panel and an Astro site — wired up and ready to copy.
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-muted-foreground">
+      This repository is a vertical slice, not a product. One example resource — <code class="rounded-sm bg-muted px-1.5 py-0.5 text-sm">Item</code> —
+      runs end to end through every layer so you can see the seams before you replace it with your own.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <a
+        href="http://localhost:5173"
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:opacity-90"
+        >Open the panel</a
+      >
+      <a
+        href="/docs"
+        class="inline-flex items-center rounded-md border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+        >Read the docs</a
+      >
+    </div>
+  </section>
+
+  <section class="border-t border-border bg-muted/40">
+    <div class="mx-auto max-w-6xl px-6 py-16">
+      <h2 class="text-2xl font-semibold tracking-tight">The stack</h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          stack.map((item) => (
+            <div class="rounded-lg border border-border bg-background p-5 shadow-sm">
+              <h3 class="font-medium">{item.name}</h3>
+              <p class="mt-1.5 text-sm text-muted-foreground">{item.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border">
+    <div class="mx-auto max-w-6xl px-6 py-16">
+      <h2 class="text-2xl font-semibold tracking-tight">Getting started</h2>
+      <p class="mt-2 text-muted-foreground">Two commands bring up Postgres, MinIO, the API, the panel and this site.</p>
+      <ol class="mt-8 space-y-4">
+        {
+          steps.map((step, index) => (
+            <li class="flex gap-4 rounded-lg border border-border p-5">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
+                {index + 1}
+              </span>
+              <div>
+                <code class="rounded-sm bg-muted px-2 py-1 text-sm">{step.command}</code>
+                <p class="mt-2 text-sm text-muted-foreground">{step.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="mt-10 overflow-hidden rounded-lg border border-border">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/60 text-left text-muted-foreground">
+            <tr>
+              <th class="px-4 py-2 font-medium">Port</th>
+              <th class="px-4 py-2 font-medium">Service</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ports.map((row) => (
+                <tr class="border-t border-border">
+                  <td class="px-4 py-2 font-mono">{row.port}</td>
+                  <td class="px-4 py-2">{row.service}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border bg-muted/40">
+    <div class="mx-auto max-w-6xl px-6 py-16">
+      <h2 class="text-2xl font-semibold tracking-tight">API status</h2>
+      <p class="mt-2 text-muted-foreground">
+        Rendered at request time from <code class="rounded-sm bg-muted px-1.5 py-0.5 text-sm">GET /health</code> — this is the same
+        pattern any page in this app uses to read the API without risking a failed render.
+      </p>
+      {
+        health.ok ? (
+          <div class="mt-6 flex items-center gap-3 rounded-lg border border-success/40 bg-success/10 p-5">
+            <span class="h-2.5 w-2.5 rounded-full bg-success" />
+            <p class="text-sm">
+              <span class="font-medium">{health.data.service}</span> is healthy.
+            </p>
+          </div>
+        ) : (
+          <div class="mt-6 flex items-center gap-3 rounded-lg border border-warning/40 bg-warning/10 p-5">
+            <span class="h-2.5 w-2.5 rounded-full bg-warning" />
+            <p class="text-sm">
+              <span class="font-medium">API unreachable</span> — {health.message}. Run <code class="rounded-sm bg-muted px-1.5 py-0.5 text-sm">docker compose up --build</code> and reload.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+
+const docs = [
+  { name: 'architecture', description: 'How the layers fit together: core, db, storage, api, panel and site.' },
+  { name: 'adding-a-resource', description: 'Walkthrough for adding a new resource end to end through every layer.' },
+  { name: 'api', description: 'HTTP routes, request and response shapes, and error codes the API returns.' },
+  { name: 'ai-sdlc', description: 'How this template is meant to be built on with an AI coding assistant.' },
+];
+---
+
+<Base title="Docs" description="Reference documentation for the starter template.">
+  <section class="mx-auto max-w-3xl px-6 py-20">
+    <p class="text-sm font-medium uppercase tracking-wide text-muted-foreground">Reference</p>
+    <h1 class="mt-3 text-4xl font-semibold tracking-tight">Docs</h1>
+    <p class="mt-4 text-lg text-muted-foreground">
+      Longer-form notes live as Markdown in the repository's <code class="rounded-sm bg-muted px-1.5 py-0.5 text-sm">docs/</code> folder.
+    </p>
+
+    <ul class="mt-10 divide-y divide-border rounded-lg border border-border">
+      {
+        docs.map((doc) => (
+          <li>
+            <a href={`/docs/${doc.name}.md`} class="flex flex-col gap-1 px-5 py-4 transition-colors hover:bg-accent hover:text-accent-foreground">
+              <span class="font-mono text-sm">docs/{doc.name}.md</span>
+              <span class="text-sm text-muted-foreground">{doc.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,7 @@
+/* Shared design tokens (@theme) from the panel's package, so the storefront
+ * matches its colours, radii, shadows and motion timings exactly. */
+@import "@template/ui/styles.css";
+
+/* The imported stylesheet's own @source only covers packages/ui. Point
+ * Tailwind's scanner at this app's templates too. */
+@source "../**/*.astro";
