@@ -55,9 +55,15 @@ services:
     ports:
       - "${API_PORT:-8787}:8787"
     volumes:
+      # Source is bind-mounted, but every node_modules stays a container volume:
+      # the host's symlinks point at a pnpm store that does not exist in here.
       - .:/workspace
       - node_modules_root:/workspace/node_modules
       - node_modules_api:/workspace/apps/api/node_modules
+      - node_modules_core:/workspace/packages/core/node_modules
+      - node_modules_db:/workspace/packages/db/node_modules
+      - node_modules_storage:/workspace/packages/storage/node_modules
+      - node_modules_ui:/workspace/packages/ui/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -77,6 +83,8 @@ services:
       - .:/workspace
       - node_modules_root:/workspace/node_modules
       - node_modules_admin:/workspace/apps/admin/node_modules
+      - node_modules_core:/workspace/packages/core/node_modules
+      - node_modules_ui:/workspace/packages/ui/node_modules
     depends_on:
       - api
 
@@ -94,6 +102,7 @@ services:
       - .:/workspace
       - node_modules_root:/workspace/node_modules
       - node_modules_web:/workspace/apps/web/node_modules
+      - node_modules_ui:/workspace/packages/ui/node_modules
     depends_on:
       - api
 
@@ -104,3 +113,7 @@ volumes:
   node_modules_api:
   node_modules_admin:
   node_modules_web:
+  node_modules_core:
+  node_modules_db:
+  node_modules_storage:
+  node_modules_ui:
