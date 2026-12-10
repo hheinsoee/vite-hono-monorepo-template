@@ -1,25 +1,30 @@
-import { Hono } from 'hono'
-import { getDb } from '@template/db'
-import { itemRepo } from '@template/core/repositories'
+import { Hono } from 'hono';
+import { requireUser } from '../http/middleware.js';
+import { createItemBody, listItemsQuery, updateItemBody } from '../http/schemas.js';
+import type { AppEnv } from '../http/types.js';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-export const itemsRoute = new Hono().get('/:id', async (c) => {
-  const id = c.req.param('id')
-
-  // Route validates input before it ever reaches the repo/DB (see
-  // layered-architecture skill) — a malformed id is a 404, not a raw
-  // Postgres uuid-cast error leaking a stack trace to the client.
-  if (!UUID_RE.test(id)) {
-    return c.json({ error: 'Item not found' }, 404)
-  }
-
-  const db = getDb()
-  const item = await itemRepo.findById(db, id)
-
-  if (!item) {
-    return c.json({ error: 'Item not found' }, 404)
-  }
-
-  return c.json(item)
-})
+/** Thin edge: parse, delegate to a use case, serialise. No business rules here.
+ * Copy this file shape for each new resource. */
+export const items = new Hono<AppEnv>()
+  .use(requireUser)
+  .get('/', async (c) => {
+    const query = listItemsQuery.parse(c.req.query());
+    return c.json(await c.get('container').useCases.listItems.execute(query, c.get('caller')));
+  })
+  .post('/', async (c) => {
+    const body = createItemBody.parse(await c.req.json());
+    return c.json(await c.get('container').useCases.createItem.execute(body, c.get('caller')), 201);
+  })
+  .get('/:id', async (c) => {
+    return c.json(await c.get('container').useCases.getItem.execute({ id: c.req.param('id') }, c.get('caller')));
+  })
+  .patch('/:id', async (c) => {
+    const body = updateItemBody.parse(await c.req.json());
+    return c.json(
+      await c.get('container').useCases.updateItem.execute({ id: c.req.param('id'), ...body }, c.get('caller')),
+    );
+  })
+  .delete('/:id', async (c) => {
+    await c.get('container').useCases.deleteItem.execute({ id: c.req.param('id') }, c.get('caller'));
+    return c.body(null, 204);
+  });

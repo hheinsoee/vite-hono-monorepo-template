@@ -1,0 +1,25 @@
+# One image for every Node service in the monorepo. Source is bind-mounted, so
+# the container only has to carry the toolchain and the installed dependencies.
+# Node 24: Astro 7 requires >=22.23.4, and 24 is the current LTS line.
+FROM node:24-alpine
+
+RUN corepack enable && apk add --no-cache libc6-compat curl
+WORKDIR /workspace
+
+# Dependency manifests first: the install layer survives source edits.
+COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/core/package.json packages/core/
+COPY packages/db/package.json packages/db/
+COPY packages/storage/package.json packages/storage/
+COPY packages/ui/package.json packages/ui/
+COPY apps/api/package.json apps/api/
+COPY apps/admin/package.json apps/admin/
+COPY apps/web/package.json apps/web/
+COPY apps/showcase/package.json apps/showcase/
+
+RUN pnpm install --no-frozen-lockfile
+
+COPY . .
+
+EXPOSE 8787 5173 4321
+CMD ["pnpm", "--filter", "@template/api", "dev"]

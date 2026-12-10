@@ -6,21 +6,15 @@
   "exports": {
     ".": "./src/index.ts",
     "./domain": "./src/domain/index.ts",
-    "./repositories": "./src/repositories/index.ts",
-    "./useCases": "./src/useCases/index.ts",
-    "./infrastructure": "./src/infrastructure/index.ts"
+    "./application": "./src/application/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "echo 'no lint configured for @template/core'",
     "clean": "rm -rf dist *.tsbuildinfo"
   },
-  "dependencies": {
-    "@template/db": "workspace:*",
-    "@template/shared": "workspace:*",
-    "drizzle-orm": "^0.45.2"
-  },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2",
+    "@types/node": "^22.15.3"
   }
 }

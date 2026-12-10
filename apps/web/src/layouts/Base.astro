@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'A starter template: Hono API, Better Auth, Drizzle/Postgres, MinIO, a React panel and an Astro site.' } =
+  Astro.props;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title} · vite-hono-monorepo-template</title>
+  </head>
+  <body class="flex h-full min-h-screen flex-col bg-background text-foreground">
+    <header class="border-b border-border">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <a href="/" class="text-lg font-semibold tracking-tight">vite-hono-monorepo-template</a>
+        <nav class="flex items-center gap-6 text-sm text-muted-foreground">
+          <a href="/" class="transition-colors hover:text-foreground">Home</a>
+          <a href="/docs" class="transition-colors hover:text-foreground">Docs</a>
+          <a
+            href="http://localhost:5173"
+            class="transition-colors hover:text-foreground"
+            target="_blank"
+            rel="noreferrer">Panel</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p>© {year} vite-hono-monorepo-template.</p>
+        <p>Hono · Better Auth · Drizzle · React · Astro</p>
+      </div>
+    </footer>
+  </body>
+</html>

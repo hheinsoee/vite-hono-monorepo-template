@@ -4,23 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
-    "build": "tsc --noEmit",
-    "start": "NODE_ENV=production tsx --env-file-if-exists=.env src/index.ts",
-    "lint": "echo 'no lint configured for @template/api'",
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc -b",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist *.tsbuildinfo"
   },
   "dependencies": {
-    "@hono/node-server": "^2.0.8",
     "@template/core": "workspace:*",
     "@template/db": "workspace:*",
-    "@template/shared": "workspace:*",
-    "hono": "^4.12.28"
+    "@template/storage": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.0",
+    "better-auth": "^1.7.30",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.15.0",
-    "tsx": "^4.23.0",
-    "typescript": "^5.9.3"
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "@types/node": "^22.15.3"
   }
 }
