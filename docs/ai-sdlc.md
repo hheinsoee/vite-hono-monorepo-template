@@ -9,6 +9,9 @@ agent's edit.
 assistants load it automatically, so rules that must hold on every change belong
 there, and the reasoning behind them belongs here.
 
+`docs/spec-driven-development.md` expands the **Intent → Spec** step: what a spec must
+contain before generation starts, and how review is run against it.
+
 ## The loop
 
 ```mermaid
